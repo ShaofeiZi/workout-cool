@@ -78,6 +78,35 @@ BETTER_AUTH_SECRET=your-secret-key-here
 SEED_SAMPLE_DATA=true
 ```
 
+#### 3.1. Self-hosted monetization defaults
+
+Local and self-hosted deployments are free by default: no premium paywall is enforced and no forced ads are rendered unless you explicitly opt in.
+
+Keep these defaults in `.env` for a no-paywall, no-ads self-hosted instance:
+
+```bash
+NEXT_PUBLIC_BILLING_MODE=DISABLED
+NEXT_PUBLIC_ENABLE_COMMERCIAL_FEATURES=false
+NEXT_PUBLIC_SHOW_ADS=false
+```
+
+With those defaults:
+
+- Premium-marked programs, sessions, and exercise statistics are accessible to authenticated users.
+- Premium checkout, billing portal, and plan listing endpoints do not start a paid flow.
+- AdSense, Ezoic, rewarded ads, ad banners, and the post-workout support modal are not shown.
+
+Official hosted or commercial deployments can still enable monetization explicitly:
+
+```bash
+NEXT_PUBLIC_BILLING_MODE=SUBSCRIPTION
+NEXT_PUBLIC_ENABLE_COMMERCIAL_FEATURES=true
+NEXT_PUBLIC_SHOW_ADS=true
+NEXT_PUBLIC_AD_PROVIDER=ezoic
+```
+
+Do not enable `NEXT_PUBLIC_ENABLE_COMMERCIAL_FEATURES` for self-hosted deployments unless you intentionally want commercial behavior.
+
 #### 4. Customize Sample Data (Optional)
 
 ```bash

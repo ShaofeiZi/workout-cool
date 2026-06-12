@@ -6,6 +6,7 @@ import { Crown, Sparkles } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
+import { arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { useUserSubscription } from "@/features/ads/hooks/useUserSubscription";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +38,10 @@ export function PremiumGate({
   className,
 }: PremiumGateProps) {
   const { isPremium, isPending } = useUserSubscription();
+
+  if (!arePremiumGatesEnabled()) {
+    return <>{children}</>;
+  }
 
   // Show loading state while checking premium status
   if (isPending) {

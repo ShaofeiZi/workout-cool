@@ -19,6 +19,7 @@ import { AddExerciseModal } from "./add-exercise-modal";
 
 import type { ExerciseWithAttributes, WorkoutBuilderStep } from "../types";
 
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
 import useBoolean from "@/shared/hooks/useBoolean";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
@@ -34,6 +35,7 @@ export function WorkoutStepper() {
 
   const t = useI18n();
   const router = useRouter();
+  const adsEnabled = areAdsEnabled();
   const [fromSession, setFromSession] = useQueryState("fromSession");
   const {
     currentStep,
@@ -154,7 +156,9 @@ export function WorkoutStepper() {
 
   const handleCongrats = () => {
     setShowCongrats(true);
-    // Show donation modal after congrats screen appears
+    if (!adsEnabled) return;
+
+    // Show donation modal after congrats screen appears only when commercial ads are explicitly enabled.
     setTimeout(() => {
       openModal();
     }, 400);
@@ -199,12 +203,13 @@ export function WorkoutStepper() {
   if (isWorkoutActive && session) {
     return (
       <div className="w-full max-w-6xl mx-auto">
-        {(env.NEXT_PUBLIC_TOP_WORKOUT_SESSION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_WORKOUT_SESSION_PLACEMENT_ID) && (
-          <HorizontalTopBanner
-            adSlot={env.NEXT_PUBLIC_TOP_WORKOUT_SESSION_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_WORKOUT_SESSION_PLACEMENT_ID}
-          />
-        )}
+        {adsEnabled &&
+          (env.NEXT_PUBLIC_TOP_WORKOUT_SESSION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_WORKOUT_SESSION_PLACEMENT_ID) && (
+            <HorizontalTopBanner
+              adSlot={env.NEXT_PUBLIC_TOP_WORKOUT_SESSION_BANNER_AD_SLOT}
+              ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_WORKOUT_SESSION_PLACEMENT_ID}
+            />
+          )}
         {!showCongrats && <WorkoutSessionHeader onQuitWorkout={quitWorkout} />}
         <WorkoutSessionSets isWorkoutActive={isWorkoutActive} onCongrats={handleCongrats} showCongrats={showCongrats} />
       </div>
@@ -274,7 +279,10 @@ export function WorkoutStepper() {
   };
 
   const renderBottomBanner = () => {
-    if (currentStep === 1 && (env.NEXT_PUBLIC_EQUIPMENT_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_EQUIPMENT_SELECTION_PLACEMENT_ID)) {
+    if (!adsEnabled) return null;
+
+    const hasEquipmentAd = env.NEXT_PUBLIC_EQUIPMENT_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_EQUIPMENT_SELECTION_PLACEMENT_ID;
+    if (currentStep === 1 && hasEquipmentAd) {
       return (
         <HorizontalBottomBanner
           adSlot={env.NEXT_PUBLIC_EQUIPMENT_SELECTION_BANNER_AD_SLOT}
@@ -282,7 +290,8 @@ export function WorkoutStepper() {
         />
       );
     }
-    if (currentStep === 2 && (env.NEXT_PUBLIC_MUSCLE_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_MUSCLE_SELECTION_PLACEMENT_ID)) {
+    const hasMuscleAd = env.NEXT_PUBLIC_MUSCLE_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_MUSCLE_SELECTION_PLACEMENT_ID;
+    if (currentStep === 2 && hasMuscleAd) {
       return (
         <HorizontalBottomBanner
           adSlot={env.NEXT_PUBLIC_MUSCLE_SELECTION_BANNER_AD_SLOT}
@@ -290,7 +299,8 @@ export function WorkoutStepper() {
         />
       );
     }
-    if (currentStep === 3 && (env.NEXT_PUBLIC_EXERCISE_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_EXERCISES_SELECTION_PLACEMENT_ID)) {
+    const hasExerciseAd = env.NEXT_PUBLIC_EXERCISE_SELECTION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_EXERCISES_SELECTION_PLACEMENT_ID;
+    if (currentStep === 3 && hasExerciseAd) {
       return (
         <HorizontalBottomBanner
           adSlot={env.NEXT_PUBLIC_EXERCISE_SELECTION_BANNER_AD_SLOT}
@@ -301,6 +311,8 @@ export function WorkoutStepper() {
   };
 
   const renderTopBanner = () => {
+    if (!adsEnabled) return null;
+
     if (currentStep === 1) {
       // if (locale === "fr") {
       //   return <NutripureAffiliateBanner />;

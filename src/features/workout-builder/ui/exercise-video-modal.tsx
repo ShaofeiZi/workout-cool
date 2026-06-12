@@ -8,6 +8,7 @@ import type { ExerciseWithAttributes } from "@/entities/exercise/types/exercise.
 
 import { getYouTubeEmbedUrl } from "@/shared/lib/youtube";
 import { useIsPremium } from "@/shared/lib/premium/use-premium";
+import { arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { StatisticsTimeframe } from "@/shared/constants/statistics";
 import { ExerciseCharts } from "@/features/statistics/components/ExerciseStatisticsTab";
@@ -29,6 +30,7 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [selectedTimeframe, setSelectedTimeframe] = useState<StatisticsTimeframe>("8weeks");
   const isPremium = useIsPremium();
+  const premiumGatesEnabled = arePremiumGatesEnabled();
 
   useEffect(() => {
     if (open) setActiveTab(defaultTab);
@@ -150,7 +152,7 @@ export function ExerciseVideoModal({ open, onOpenChange, exercise, defaultTab = 
               </div>
 
               {/* Premium teaser — Blurred advanced insights (loss aversion + Zeigarnik effect) */}
-              {!isPremium && (
+              {premiumGatesEnabled && !isPremium && (
                 <div className="relative rounded-xl border border-dashed border-amber-300 dark:border-amber-700/50 overflow-hidden">
                   {/* Blurred fake insights */}
                   <div className="select-none pointer-events-none blur-[6px] opacity-50 p-4 space-y-3">

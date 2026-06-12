@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
+import { arePremiumGatesEnabled, getCommercializationConfig } from "@/shared/lib/commercialization";
 import { getMobileCompatibleSession } from "@/shared/api/mobile-auth";
 
 /**
@@ -20,9 +21,25 @@ export async function GET(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json({
-        isPremium: false,
+        isPremium: !arePremiumGatesEnabled(),
         source: null,
+        commercialization: getCommercializationConfig(),
         message: "User not authenticated",
+      });
+    }
+
+    if (!arePremiumGatesEnabled()) {
+      return NextResponse.json({
+        isPremium: true,
+        source: "self-hosted",
+        subscriptions: {
+          hasRevenueCat: false,
+          hasStripe: false,
+          count: 0,
+        },
+        currentSubscription: null,
+        commercialization: getCommercializationConfig(),
+        message: "Premium gates are disabled for this deployment.",
       });
     }
 

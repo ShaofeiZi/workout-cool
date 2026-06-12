@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { PremiumManager } from "@/shared/lib/premium/premium.manager";
+import { arePremiumGatesEnabled } from "@/shared/lib/commercialization";
 import { serverRequiredUser } from "@/entities/user/model/get-server-session-user";
 
 /**
@@ -12,6 +13,11 @@ import { serverRequiredUser } from "@/entities/user/model/get-server-session-use
 export async function POST(request: NextRequest) {
   try {
     const user = await serverRequiredUser();
+
+    if (!arePremiumGatesEnabled()) {
+      return NextResponse.json({ success: false, error: "Billing is disabled for this deployment" }, { status: 403 });
+    }
+
     const { returnUrl, provider = "stripe" } = await request.json();
 
     const result = await PremiumManager.createBillingPortal(user.id, provider, returnUrl);

@@ -7,6 +7,7 @@ export interface AccessControlContext {
   isAuthenticated: boolean;
   isPremium: boolean;
   isSessionPremium: boolean;
+  isPremiumGateEnabled?: boolean;
 }
 
 export type AccessAction = 
@@ -18,15 +19,15 @@ export type AccessAction =
  * Determines what action should be taken based on user status and session requirements
  */
 export function getSessionAccess(context: AccessControlContext): AccessAction {
-  const { isAuthenticated, isPremium, isSessionPremium } = context;
+  const { isAuthenticated, isPremium, isSessionPremium, isPremiumGateEnabled = false } = context;
 
   // Rule 1: Not authenticated -> require auth
   if (!isAuthenticated) {
     return "require_auth";
   }
 
-  // Rule 2: Authenticated + free session -> allow
-  if (isAuthenticated && !isSessionPremium) {
+  // Rule 2: Authenticated + free session, or disabled premium gates -> allow
+  if (isAuthenticated && (!isSessionPremium || !isPremiumGateEnabled)) {
     return "allow";
   }
 

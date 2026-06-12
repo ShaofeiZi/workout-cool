@@ -6,6 +6,7 @@ import { Crown, Dumbbell, Loader2, Tv, Zap } from "lucide-react";
 import { useI18n } from "locales/client";
 
 import { useIsPremium } from "@/shared/lib/premium/use-premium";
+import { areAdsEnabled, arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 declare global {
@@ -30,7 +31,7 @@ export function RewardedAdGate({ onRewardGranted, children }: RewardedAdGateProp
   const [loading, setLoading] = useState(false);
 
   const handleClick = useCallback(() => {
-    if (isPremium) {
+    if (isPremium || !arePremiumGatesEnabled() || !areAdsEnabled()) {
       onRewardGranted();
       return;
     }

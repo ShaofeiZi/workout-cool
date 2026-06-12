@@ -6,6 +6,7 @@ import { SponsorHorizontalBanner } from "./custom";
 import { AdWrapper } from "./AdWrapper";
 import { AdPlaceholder } from "./AdPlaceholder";
 
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
 import { env } from "@/env";
 
 interface HorizontalAdBannerProps {
@@ -15,6 +16,10 @@ interface HorizontalAdBannerProps {
 
 export function HorizontalAdBanner({ adSlot, ezoicPlacementId }: HorizontalAdBannerProps) {
   const isDevelopment = process.env.NODE_ENV === "development";
+
+  if (!areAdsEnabled()) {
+    return null;
+  }
 
   if (isDevelopment) {
     return (

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/shared/lib/prisma";
 import { PremiumService } from "@/shared/lib/premium/premium.service";
+import { arePremiumGatesEnabled, getCommercializationConfig } from "@/shared/lib/commercialization";
 import { auth } from "@/features/auth/lib/better-auth";
 
 export async function GET(request: NextRequest) {
@@ -18,6 +19,17 @@ export async function GET(request: NextRequest) {
 
     if (!userId) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    if (!arePremiumGatesEnabled()) {
+      return NextResponse.json({
+        isPremium: true,
+        expiresAt: undefined,
+        subscription: undefined,
+        license: undefined,
+        canUpgrade: false,
+        commercialization: getCommercializationConfig(),
+      });
     }
 
     // Use new premium system
