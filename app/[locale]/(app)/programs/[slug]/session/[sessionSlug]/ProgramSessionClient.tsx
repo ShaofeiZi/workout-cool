@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Play } from "lucide-react";
+import { useCurrentLocale, useI18n } from "locales/client";
 import { ExerciseAttributeNameEnum, ProgramWeek } from "@prisma/client";
 
-import { useCurrentLocale, useI18n } from "locales/client";
+import { arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { canStartSession } from "@/shared/lib/access-control";
 import { WorkoutSessionSets } from "@/features/workout-session/ui/workout-session-sets";
 import { WorkoutSessionHeader } from "@/features/workout-session/ui/workout-session-header";
@@ -50,6 +51,7 @@ export function ProgramSessionClient({ program, week, session, isAuthenticated, 
     isAuthenticated,
     isPremium,
     isSessionPremium: session.isPremium,
+    isPremiumGateEnabled: arePremiumGatesEnabled(),
   };
 
   const handleStartWorkout = async () => {

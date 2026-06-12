@@ -6,6 +6,7 @@ import { Dumbbell, Grid, Hammer, Crown, Activity, Trophy } from "lucide-react";
 import { useCurrentLocale, useI18n } from "locales/client";
 
 import { cn } from "@/shared/lib/utils";
+import { isCommercializationEnabled } from "@/shared/lib/commercialization-client";
 import { paths } from "@/shared/constants/paths";
 
 export function BottomNavigation() {
@@ -67,17 +68,21 @@ export function BottomNavigation() {
       description: t("bottom_navigation.leaderboard_tooltip"),
       isActive: pathname.includes(paths.leaderboard),
     },
-    {
-      id: "premium",
-      label: t("bottom_navigation.premium"),
-      shortLabel: t("bottom_navigation.premium"),
-      mobileLabel: t("bottom_navigation.premium"),
-      href: `/${locale}/premium`,
-      icon: Crown,
-      emoji: "WorkoutCoolRich.png",
-      description: t("bottom_navigation.premium_tooltip"),
-      isActive: pathname.includes("/premium"),
-    },
+    ...(isCommercializationEnabled()
+      ? [
+          {
+            id: "premium",
+            label: t("bottom_navigation.premium"),
+            shortLabel: t("bottom_navigation.premium"),
+            mobileLabel: t("bottom_navigation.premium"),
+            href: `/${locale}/premium`,
+            icon: Crown,
+            emoji: "WorkoutCoolRich.png",
+            description: t("bottom_navigation.premium_tooltip"),
+            isActive: pathname.includes("/premium"),
+          },
+        ]
+      : []),
   ];
 
   return (

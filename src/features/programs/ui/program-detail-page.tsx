@@ -19,10 +19,14 @@ import {
   Unlock,
   ArrowRight,
 } from "lucide-react";
-
 import { useCurrentLocale, useI18n } from "locales/client";
+
+import { getProgramProgress } from "../actions/get-program-progress.action";
+import { ProgramDetail } from "../actions/get-program-by-slug.action";
+
 import { useIsPremium } from "@/shared/lib/premium/use-premium";
 import { getSlugForLocale } from "@/shared/lib/locale-slug";
+import { areAdsEnabled, arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { ATTRIBUTE_VALUE_TRANSLATION_KEYS, getAttributeValueLabel } from "@/shared/lib/attribute-value-translation";
 import { WelcomeModal } from "@/features/programs/ui/welcome-modal";
 import { ShareButton } from "@/features/programs/ui/share-button";
@@ -39,8 +43,6 @@ import { env } from "@/env";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { HorizontalBottomBanner, HorizontalTopBanner } from "@/components/ads";
 
-import { getProgramProgress } from "../actions/get-program-progress.action";
-import { ProgramDetail } from "../actions/get-program-by-slug.action";
 
 interface ProgramDetailPageProps {
   program: ProgramDetail;
@@ -60,6 +62,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
   const router = useRouter();
   const currentLocale = useCurrentLocale();
   const isPremium = useIsPremium();
+  const premiumGatesEnabled = arePremiumGatesEnabled();
+  const adsEnabled = areAdsEnabled();
   const programTitle = getProgramTitle(program, currentLocale);
   const programDescription = getProgramDescription(program, currentLocale);
   const currentWeekFull = program.weeks.find((w) => w.weekNumber === selectedWeek);
@@ -178,12 +182,13 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
     <div className="flex-1 flex flex-col overflow-hidden relative">
       <div className="flex-1 overflow-y-auto overflow-x-hidden pb-20">
         <Breadcrumbs items={breadcrumbItems} />
-        {(env.NEXT_PUBLIC_TOP_PROGRAM_DETAILS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_PROGRAM_DETAILS_PLACEMENT_ID) && (
-          <HorizontalTopBanner
-            adSlot={env.NEXT_PUBLIC_TOP_PROGRAM_DETAILS_BANNER_AD_SLOT}
-            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_PROGRAM_DETAILS_PLACEMENT_ID}
-          />
-        )}
+        {adsEnabled &&
+          (env.NEXT_PUBLIC_TOP_PROGRAM_DETAILS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_TOP_PROGRAM_DETAILS_PLACEMENT_ID) && (
+            <HorizontalTopBanner
+              adSlot={env.NEXT_PUBLIC_TOP_PROGRAM_DETAILS_BANNER_AD_SLOT}
+              ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_TOP_PROGRAM_DETAILS_PLACEMENT_ID}
+            />
+          )}
         {/* Hero Image Section with Gamification */}
         <div className="relative h-40 sm:h-64 bg-gradient-to-br from-[#4F8EF7] to-[#25CB78]">
           <Image alt={programTitle} className="absolute inset-0 object-cover opacity-30" fill src={program.image} />
@@ -249,7 +254,7 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                 {isAuthenticated && <ProgramProgress programId={program.id} />}
 
                 {/* Early Access Teaser Section - Only show if not premium */}
-                {!isPremium && (
+                {premiumGatesEnabled && !isPremium && (
                   <div className="relative bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border-2 border-dashed border-blue-200 dark:border-blue-700 rounded-xl p-6 overflow-hidden">
                     {/* Subtle animation background */}
                     <div className="absolute inset-0 bg-gradient-to-r from-[#4F8EF7]/5 to-[#25CB78]/5 animate-pulse"></div>
@@ -452,12 +457,14 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                       const sessionDescription = getSessionDescription(session, currentLocale);
 
                       const isCompleted = completedSessions.has(session.id);
+                      const isSessionLocked = premiumGatesEnabled && session.isPremium;
+                      const hasSessionAccess = !isSessionLocked || isPremium;
                       return (
                         <div
                           className={`bg-white dark:bg-gray-800 rounded-xl p-4 border-2 cursor-pointer transition-all duration-200 ease-in-out flex items-center gap-4 ${
                             isCompleted
                               ? "border-[#25CB78] bg-[#25CB78]/5"
-                              : session.isPremium
+                              : isSessionLocked
                                 ? "border-yellow-200 dark:border-yellow-800 bg-yellow-50/50 dark:bg-yellow-900/10 hover:border-yellow-300 hover:scale-[1.02]"
                                 : "border-[#25CB78]/20 hover:border-[#25CB78] hover:scale-[1.02]"
                           }`}
@@ -472,8 +479,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                               className={`w-8 sm:w-12 h-8 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-white ${
                                 isCompleted
                                   ? "bg-[#25CB78]"
-                                  : session.isPremium
-                                    ? isPremium
+                                  : isSessionLocked
+                                    ? hasSessionAccess
                                       ? "bg-[#4F8EF7]"
                                       : "bg-yellow-500"
                                     : "bg-[#25CB78]"
@@ -481,8 +488,8 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                             >
                               {isCompleted ? (
                                 <CheckCircle2 size={18} />
-                              ) : session.isPremium ? (
-                                isPremium ? (
+                              ) : isSessionLocked ? (
+                                hasSessionAccess ? (
                                   <Unlock size={18} />
                                 ) : (
                                   <Lock size={18} />
@@ -504,10 +511,10 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                                   {t("programs.completed")}
                                 </div>
                               )}
-                              {!isCompleted && !session.isPremium && (
+                              {!isCompleted && !isSessionLocked && (
                                 <div className="bg-[#25CB78] text-white px-2 py-1 rounded-full text-xs font-bold">{t("programs.free")}</div>
                               )}
-                              {!isCompleted && session.isPremium && (
+                              {!isCompleted && isSessionLocked && (
                                 <div className="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-bold">
                                   {t("programs.premium")}
                                 </div>
@@ -534,12 +541,13 @@ export function ProgramDetailPage({ program, isAuthenticated }: ProgramDetailPag
                     });
                   })()}
                 </div>
-                {(env.NEXT_PUBLIC_BOTTOM_PROGRAM_DETAILS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAM_DETAILS_PLACEMENT_ID) && (
-                  <HorizontalBottomBanner
-                    adSlot={env.NEXT_PUBLIC_BOTTOM_PROGRAM_DETAILS_BANNER_AD_SLOT}
-                    ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAM_DETAILS_PLACEMENT_ID}
-                  />
-                )}
+                {adsEnabled &&
+                  (env.NEXT_PUBLIC_BOTTOM_PROGRAM_DETAILS_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAM_DETAILS_PLACEMENT_ID) && (
+                    <HorizontalBottomBanner
+                      adSlot={env.NEXT_PUBLIC_BOTTOM_PROGRAM_DETAILS_BANNER_AD_SLOT}
+                      ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_PROGRAM_DETAILS_PLACEMENT_ID}
+                    />
+                  )}
               </div>
             </div>
           )}

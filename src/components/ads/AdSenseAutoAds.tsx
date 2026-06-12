@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
 import { useUserSubscription } from "@/features/ads/hooks/useUserSubscription";
 
 declare global {
@@ -12,8 +13,18 @@ declare global {
 
 export function AdSenseAutoAds() {
   const { isPremium, isPending } = useUserSubscription();
+  const adsEnabled = areAdsEnabled();
 
   useEffect(() => {
+    if (!adsEnabled) {
+      if (window.adsbygoogle) {
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        window.adsbygoogle.pauseAdRequests = 1;
+      }
+      return;
+    }
+
     // Si l'utilisateur est premium, on désactive les pubs automatiques
     if (isPremium && !isPending) {
       // Méthode 1: Désactiver via l'API AdSense
@@ -51,7 +62,7 @@ export function AdSenseAutoAds() {
         window.adsbygoogle.pauseAdRequests = 0;
       }
     }
-  }, [isPremium, isPending]);
+  }, [adsEnabled, isPremium, isPending]);
 
   // Ne rendre rien - ce composant gère seulement la logique
   return null;

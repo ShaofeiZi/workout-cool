@@ -12,6 +12,7 @@ import { FavoriteExerciseButton } from "../../workout-builder/ui/favorite-exerci
 import { WorkoutSessionSet } from "./workout-session-set";
 
 import { cn } from "@/shared/lib/utils";
+import { areAdsEnabled, arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { useWorkoutFeedback } from "@/shared/hooks/use-workout-feedback";
 import { useWorkoutSession } from "@/features/workout-session/model/use-workout-session";
 import { useSyncWorkoutSessions } from "@/features/workout-session/model/use-sync-workout-sessions";
@@ -42,6 +43,8 @@ export function WorkoutSessionSets({
   const prevExerciseIndexRef = useRef<number>(currentExerciseIndex);
   const { syncFavoriteExercises } = useSyncFavoriteExercises();
   const feedback = useWorkoutFeedback();
+  const premiumGatesEnabled = arePremiumGatesEnabled();
+  const adsEnabled = areAdsEnabled();
 
   // auto-scroll to current exercise when index changes (but not when adding sets)
   useEffect(() => {
@@ -144,9 +147,11 @@ export function WorkoutSessionSets({
 
   return (
     <div className="w-full max-w-3xl mx-auto pb-8 px-3 sm:px-6">
-      <div className="mb-6">
-        <PremiumUpsellAlert />
-      </div>
+      {premiumGatesEnabled && (
+        <div className="mb-6">
+          <PremiumUpsellAlert />
+        </div>
+      )}
       <ol className="relative border-l-2 ml-2 border-slate-200 dark:border-slate-700">
         {session.exercises.map((ex, idx) => {
           const allSetsCompleted = ex.sets.length > 0 && ex.sets.every((set) => set.completed);
@@ -283,12 +288,13 @@ export function WorkoutSessionSets({
         </div>
       )}
 
-      {(env.NEXT_PUBLIC_BOTTOM_WORKOUT_SESSION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_WORKOUT_SESSION_PLACEMENT_ID) && (
-        <HorizontalBottomBanner
-          adSlot={env.NEXT_PUBLIC_BOTTOM_WORKOUT_SESSION_BANNER_AD_SLOT}
-          ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_WORKOUT_SESSION_PLACEMENT_ID}
-        />
-      )}
+      {adsEnabled &&
+        (env.NEXT_PUBLIC_BOTTOM_WORKOUT_SESSION_BANNER_AD_SLOT || env.NEXT_PUBLIC_EZOIC_BOTTOM_WORKOUT_SESSION_PLACEMENT_ID) && (
+          <HorizontalBottomBanner
+            adSlot={env.NEXT_PUBLIC_BOTTOM_WORKOUT_SESSION_BANNER_AD_SLOT}
+            ezoicPlacementId={env.NEXT_PUBLIC_EZOIC_BOTTOM_WORKOUT_SESSION_PLACEMENT_ID}
+          />
+        )}
     </div>
   );
 }

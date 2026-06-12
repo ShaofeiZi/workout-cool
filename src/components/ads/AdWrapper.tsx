@@ -2,8 +2,8 @@
 
 import { ReactNode } from "react";
 
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
 import { useUserSubscription } from "@/features/ads/hooks/useUserSubscription";
-import { env } from "@/env";
 
 interface AdWrapperProps {
   children: ReactNode;
@@ -14,7 +14,7 @@ interface AdWrapperProps {
 export function AdWrapper({ children, fallback = null, forceShow = false }: AdWrapperProps) {
   const { isPremium, isPending } = useUserSubscription();
 
-  if (!env.NEXT_PUBLIC_SHOW_ADS) {
+  if (!areAdsEnabled()) {
     return null;
   }
 

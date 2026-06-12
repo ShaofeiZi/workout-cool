@@ -2,17 +2,17 @@
 
 import Image from "next/image";
 import { LogIn, UserPlus, LogOut, User, Crown, Sparkles } from "lucide-react";
-
 import { useI18n } from "locales/client";
 import Logo from "@public/logo.png";
+
 import { LanguageSelector } from "@/widgets/language-selector/language-selector";
 import { usePremiumStatus } from "@/shared/lib/premium/use-premium";
+import { areAdsEnabled, arePremiumGatesEnabled } from "@/shared/lib/commercialization-client";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { ReleaseNotesDialog } from "@/features/release-notes";
 import WorkoutStreakHeader from "@/features/layout/workout-streak-header";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { useSession } from "@/features/auth/lib/auth-client";
-import { env } from "@/env";
 import { Link } from "@/components/ui/link";
 import { RemoveAdsText } from "@/components/premium/RemoveAdsText";
 
@@ -26,8 +26,8 @@ export const Header = () => {
   const userAvatar = session.data?.user?.email?.substring(0, 2).toUpperCase() || "";
 
   const isPremium = premiumStatus?.isPremium ?? false;
-  const showAds = env.NEXT_PUBLIC_SHOW_ADS === true;
-  const hasAdProvider = env.NEXT_PUBLIC_AD_CLIENT || env.NEXT_PUBLIC_AD_PROVIDER === "ezoic";
+  const premiumGatesEnabled = arePremiumGatesEnabled();
+  const showAds = areAdsEnabled();
 
   const handleSignOut = () => {
     logout.mutate();
@@ -67,7 +67,7 @@ export const Header = () => {
 
         {/* User Menu */}
         <div className="navbar-end">
-          {isPremium || !showAds || !hasAdProvider ? <WorkoutStreakHeader /> : <RemoveAdsText />}
+          {isPremium || !showAds ? <WorkoutStreakHeader /> : <RemoveAdsText />}
           <ReleaseNotesDialog />
           <ThemeToggle />
           <LanguageSelector />
@@ -98,45 +98,46 @@ export const Header = () => {
                 </Link>
               </li>
 
-              {/* Subscription Menu Item */}
-              <li>
-                <Link
-                  className="!no-underline"
-                  href={isPremium ? "/api/premium/billing-portal" : "/premium"}
-                  size="base"
-                  variant="nav"
-                  {...(isPremium && {
-                    onClick: async (e) => {
-                      e.preventDefault();
-                      try {
-                        const response = await fetch("/api/premium/billing-portal", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ returnUrl: window.location.origin + "/profile" }),
-                        });
-                        const data = await response.json();
-                        if (data.success && data.url) {
-                          window.location.href = data.url;
+              {premiumGatesEnabled && (
+                <li>
+                  <Link
+                    className="!no-underline"
+                    href={isPremium ? "/api/premium/billing-portal" : "/premium"}
+                    size="base"
+                    variant="nav"
+                    {...(isPremium && {
+                      onClick: async (e) => {
+                        e.preventDefault();
+                        try {
+                          const response = await fetch("/api/premium/billing-portal", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ returnUrl: window.location.origin + "/profile" }),
+                          });
+                          const data = await response.json();
+                          if (data.success && data.url) {
+                            window.location.href = data.url;
+                          }
+                        } catch (error) {
+                          console.error("Error opening billing portal:", error);
                         }
-                      } catch (error) {
-                        console.error("Error opening billing portal:", error);
-                      }
-                    },
-                  })}
-                >
-                  {isPremium ? (
-                    <>
-                      <Crown className="w-4 h-4 text-amber-500" />
-                      {t("commons.manage_subscription")}
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4 text-purple-500" />
-                      {t("commons.remove_ads")}
-                    </>
-                  )}
-                </Link>
-              </li>
+                      },
+                    })}
+                  >
+                    {isPremium ? (
+                      <>
+                        <Crown className="w-4 h-4 text-amber-500" />
+                        {t("commons.manage_subscription")}
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-4 h-4 text-purple-500" />
+                        {t("commons.remove_ads")}
+                      </>
+                    )}
+                  </Link>
+                </li>
+              )}
 
               <hr className="my-1 border-slate-200 dark:border-gray-800" />
 

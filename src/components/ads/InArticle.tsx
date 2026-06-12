@@ -3,6 +3,7 @@ import { EzoicAd } from "./EzoicAd";
 import { SponsorHorizontalBanner } from "./custom";
 import { AdWrapper } from "./AdWrapper";
 
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
 import { env } from "@/env";
 import { AdPlaceholder } from "@/components/ads/AdPlaceholder";
 
@@ -12,6 +13,10 @@ interface InArticleProps {
 }
 
 export function InArticle({ adSlot, ezoicPlacementId }: InArticleProps) {
+  if (!areAdsEnabled()) {
+    return null;
+  }
+
   if (env.NEXT_PUBLIC_AD_PROVIDER === "custom") {
     return (
       <AdWrapper>

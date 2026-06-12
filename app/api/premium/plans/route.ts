@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { PremiumManager } from "@/shared/lib/premium/premium.manager";
+import { arePremiumGatesEnabled, getCommercializationConfig } from "@/shared/lib/commercialization";
 
 /**
  * Detect user region - Platform agnostic approach
@@ -211,6 +212,14 @@ function detectUserRegion(request: NextRequest): string {
  */
 export async function GET(request: NextRequest) {
   try {
+    if (!arePremiumGatesEnabled()) {
+      return NextResponse.json({
+        plans: [],
+        detectedRegion: null,
+        commercialization: getCommercializationConfig(),
+      });
+    }
+
     const { searchParams } = new URL(request.url);
     const provider = searchParams.get("provider") || undefined;
 

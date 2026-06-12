@@ -1,10 +1,11 @@
 "use client";
 
-import { env } from "@/env";
-import { AdPlaceholder } from "@/components/ads/AdPlaceholder";
-
 import { GoogleAdSense } from "./GoogleAdSense";
 import { AdWrapper } from "./AdWrapper";
+
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
+import { env } from "@/env";
+import { AdPlaceholder } from "@/components/ads/AdPlaceholder";
 
 interface ResponsiveAdBannerProps {
   adSlot: string;
@@ -12,6 +13,10 @@ interface ResponsiveAdBannerProps {
 
 export function ResponsiveAdBanner({ adSlot }: ResponsiveAdBannerProps) {
   const isDevelopment = process.env.NODE_ENV === "development";
+
+  if (!areAdsEnabled()) {
+    return null;
+  }
 
   if (!env.NEXT_PUBLIC_AD_CLIENT) {
     return null;
@@ -48,28 +53,27 @@ export function ResponsiveAdBanner({ adSlot }: ResponsiveAdBannerProps) {
           )}
         </div>
       </div>
-
-      <style jsx>{`
-        .responsive-ad-container {
-          width: 100%;
-          max-width: 320px;
-          height: 50px;
-        }
-
-        @media (min-width: 481px) and (max-width: 768px) {
+      <style>{`
           .responsive-ad-container {
-            max-width: 468px;
-            height: 60px;
+            width: 100%;
+            max-width: 320px;
+            height: 50px;
           }
-        }
 
-        @media (min-width: 769px) {
-          .responsive-ad-container {
-            max-width: 728px;
-            height: 90px;
+          @media (min-width: 481px) and (max-width: 768px) {
+            .responsive-ad-container {
+              max-width: 468px;
+              height: 60px;
+            }
           }
-        }
-      `}</style>
+
+          @media (min-width: 769px) {
+            .responsive-ad-container {
+              max-width: 728px;
+              height: 90px;
+            }
+          }
+        `}</style>
     </AdWrapper>
   );
 }

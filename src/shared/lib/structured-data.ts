@@ -3,6 +3,7 @@
 import React from "react";
 
 import { getServerUrl } from "@/shared/lib/server-url";
+import { arePremiumGatesEnabled } from "@/shared/lib/commercialization";
 import { SiteConfig } from "@/shared/config/site-config";
 import { getLocalizedMetadata } from "@/shared/config/localized-metadata";
 
@@ -259,6 +260,7 @@ export function generateStructuredData({
 
       const difficultyLevel =
         courseData.level === "BEGINNER" ? "Beginner" : courseData.level === "INTERMEDIATE" ? "Intermediate" : "Advanced";
+      const isPaidCourse = arePremiumGatesEnabled() && courseData.isPremium;
 
       const courseSchema = {
         "@context": "https://schema.org",
@@ -312,10 +314,10 @@ export function generateStructuredData({
         },
         offers: {
           "@type": "Offer",
-          price: courseData.isPremium ? "7.90" : "0",
+          price: isPaidCourse ? "7.90" : "0",
           priceCurrency: "EUR",
           availability: "https://schema.org/InStock",
-          category: courseData.isPremium ? "Premium" : "Free",
+          category: isPaidCourse ? "Premium" : "Free",
         },
         keywords: [courseData.category, difficultyLevel, "fitness", "workout", "training", ...courseData.equipment].join(", "),
         inLanguage:
@@ -330,7 +332,7 @@ export function generateStructuredData({
                   : locale === "zh-CN"
                     ? "zh-CN"
                     : "fr-FR",
-        isAccessibleForFree: !courseData.isPremium,
+        isAccessibleForFree: !isPaidCourse,
         syllabusSections: [
           {
             "@type": "Syllabus",

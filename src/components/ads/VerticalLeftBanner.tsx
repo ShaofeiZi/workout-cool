@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 
 import { VerticalAdBanner } from "./VerticalAdBanner";
 
+import { areAdsEnabled } from "@/shared/lib/commercialization-client";
 import { env } from "@/env";
 
 export function VerticalLeftBanner() {
@@ -20,6 +21,10 @@ export function VerticalLeftBanner() {
   const isCustom = env.NEXT_PUBLIC_AD_PROVIDER === "custom";
   const hasAdSlot = env.NEXT_PUBLIC_VERTICAL_LEFT_BANNER_AD_SLOT;
   const hasEzoicPlacement = env.NEXT_PUBLIC_EZOIC_VERTICAL_LEFT_PLACEMENT_ID;
+
+  if (!areAdsEnabled()) {
+    return null;
+  }
 
   if (!isCustom && !hasAdSlot && !hasEzoicPlacement) {
     return null;
